@@ -1,0 +1,49 @@
+<map proto="1.4.2">
+<name>Tucucha Bridge</name>
+<version>1.1.0</version>
+<created>2024-07-22</created>
+<phase>development</phase>
+<include id="towers-bridge"/>
+<constants>
+    <constant id="void-plane">6</constant>
+</constants>
+<maxbuildheight>23</maxbuildheight>
+<authors>
+    <author uuid="9b029966-4023-454d-881f-4cf099ea5ac6"/>
+    <author uuid="e49c544e-b811-47f7-858e-f670cf6f9d6a"/>
+    <author uuid="795d527c-1330-4e3e-94ec-719b63b6a8c6"/>
+    <author uuid="40fd24ca-55bd-4fe3-9920-48cbcbd4c086"/>
+</authors>
+<contributors>
+    <contributor uuid="0cd8d8fe-8baf-4603-9ea3-4214283b9592" contribution="XML "/>
+</contributors>
+<spawns>
+    <spawn team="blue-team" kit="spawn-kit" region="blue-spawn-point" yaw="90"/>
+    <spawn team="red-team" kit="spawn-kit" region="red-spawn-point" yaw="-90"/>
+    <default yaw="180">
+        <regions>
+            <point>2.5, 18, -352.5</point>
+        </regions>
+    </default>
+</spawns>
+<regions>
+    <point id="blue-spawn-point">40.5,23,-352.5</point>
+    <point id="red-spawn-point">-35.5,23,-352.5</point>
+    <union id="spawns">
+        <cuboid id="blue-scoreroom" min="38,16,-355" max="43,23,-350"/>
+        <cuboid id="red-scoreroom" min="-38,16,-355" max="-33,23,-350"/>
+        <cuboid id="sky" min="-29,21,-oo" max="34,oo,oo"/>
+    </union>
+    <union id="scoreboxes">
+        <cuboid id="blue-scorebox" min="39,16,-354" max="42,16.5,-351"/>
+        <cuboid id="red-scorebox" min="-37,16,-354" max="-34,16.5,-351"/>
+    </union>
+    <union id="map-boundaries">
+        <negative><rectangle min="-41,-373" max="46,-332"/></negative>
+    </union>
+</regions>
+<portals pitch="@0">
+    <portal filter="only-red" region="blue-scorebox" destination="red-spawn-point" yaw="@-90" observers="never"/>
+    <portal filter="only-blue" region="red-scorebox" destination="blue-spawn-point" yaw="@90" observers="never"/>
+</portals>
+</map>
