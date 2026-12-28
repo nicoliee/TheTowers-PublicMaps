@@ -46,7 +46,7 @@
     <variable id="player_score" scope="player" default="0"/>
 </variables>
 <stats>
-    <stat name="Points" value="player_score"/>
+    <stat name="Points" value="player_score" color="gold"/>
 </stats>
 <filters>
     <team id="only-blue">blue-team</team>

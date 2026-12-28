@@ -26,14 +26,16 @@
     <constant id="max-item-spawner">64</constant>
     <constant id="time-limit">60m</constant>
     <constant id="armor-locked">false</constant>
+    <constant id="kills-needed">0</constant>
 </if>
-<if variant="tournament,nano">
+<if variant="tournament,nano,nano2">
     <constant id="blue-team-size">8</constant>
     <constant id="red-team-size">8</constant>
     <constant id="respawn-delay">0.5s</constant>
     <constant id="max-item-spawner">32</constant>
     <constant id="time-limit">40m</constant>
     <constant id="armor-locked">true</constant>
+    <constant id="kills-needed">1</constant>
 </if>
 <if variant="ranked">
     <constant id="blue-team-size">8</constant>
@@ -42,7 +44,20 @@
     <constant id="max-item-spawner">32</constant>
     <constant id="time-limit">15m</constant>
     <constant id="armor-locked">true</constant>
+    <constant id="kills-needed">0</constant>
 </if>
+<unless constant="kills-needed" constant-value="0">
+    <actions>
+        <action id="kills-notice" scope="match">
+            <schedule after="2s">
+                <message text=" `e⚠ `cDebes hacer ${kills-needed} kill `cantes de anotar!"
+                         subtitle=" `e⚠ `cDebes hacer ${kills-needed} kill `cantes de anotar!"/>
+                <sound preset="tip" volume="1" pitch="0.75"/>
+            </schedule>
+        </action>
+        <trigger scope="match" filter="match-running" action="kills-notice"/>
+    </actions>
+</unless>
 <teams>
     <team id="red-team" color="dark red" max="${red-team-size}">Red</team>
     <team id="blue-team" color="dark blue" max="${blue-team-size}">Blue</team>
@@ -50,6 +65,7 @@
 <filters>
     <team id="only-blue">blue-team</team>
     <team id="only-red">red-team</team>
+    <match-running id="match-running"/>
     <all id="red-scored">
         <team>red-team</team>
         <region id="blue-scorebox"/>
@@ -91,19 +107,45 @@
             <item slot="6" amount="32" material="stained glass" team-color="true"/>
             <item slot="7" amount="32" material="wood"/>
         </if>
+        <action>
+            <set var="player_kills" value="0"/>
+        </action>
     </kit>
     <kit id="heal">
         <max-health>20</max-health>
         <health>20</health>
         <effect duration="2" amplifier="255">regeneration</effect>
         <effect duration="1" amplifier="255">damage resistance</effect>
-        <action>
+        <action filter="player_kills=${kills-needed}..">
             <set var="player_score" value="player_score+1"/>
+        </action>
+        <action filter="player_kills=${kills-needed}..">
+            <schedule after="0.1s">
+                <set var="player_kills" value="0"/>
+            </schedule>
         </action>
         <action>
             <message actionbar="`7Points: `a{amount}">
                 <replacements>
                     <decimal id="amount" value="player_score"/>
+                </replacements>
+            </message>
+        </action>
+        <action filter="not(player_kills=${kills-needed}..)">
+            <set var="last_try" value="1"/>
+            <set var="last_kills" value="player_kills"/>
+            <switch-scope inner="match">
+                <message text="`e⚠ `c{player} `7intento anotar pero solo lleva `f{kills}`7/`f${kills-needed} `7kills!">
+                    <replacements>
+                        <player id="player" var="last_try"/>
+                        <decimal id="kills" value="last_kills"/>
+                    </replacements>
+                </message>
+                <sound preset="tip"/>
+            </switch-scope>
+            <message subtitle=" `e⚠ `cDebes hacer {needed} kill `cantes de anotar!">
+                <replacements>
+                    <decimal id="needed" value="${kills-needed}-player_kills"/>
                 </replacements>
             </message>
         </action>
@@ -117,9 +159,14 @@
 </kits>
 <variables>
     <variable id="player_score" scope="player" default="0"/>
+    <variable id="player_kills" scope="player" default="0"/>
+    <!-- Guarda quien fallo al anotar (ultimo jugador en intentarlo) y sus kills,
+         para poder mostrarlos en el mensaje global (scope match) -->
+    <variable id="last_try" scope="player" default="0" exclusive="1"/>
+    <variable id="last_kills" scope="match" default="0"/>
 </variables>
 <stats>
-    <stat name="Points" value="player_score"/>
+    <stat name="Points" value="player_score" color="gold"/>
 </stats>
 <block-drops>
     <rule wrong-tool="false">
@@ -244,11 +291,16 @@
             <item amount="16" material="Wood"/>
         </kill-reward>
     </if>
+    <kill-reward>
+        <action>
+            <set var="player_kills" value="player_kills+1"/>
+        </action>
+    </kill-reward>
 </kill-rewards>
 <score>
     <limit>10</limit>
-    <box value="1" filter="only-red" region="blue-scorebox"/>
-    <box value="1" filter="only-blue" region="red-scorebox"/>
+    <box value="1" filter="all(only-red,player_kills=${kills-needed}..)" region="blue-scorebox"/>
+    <box value="1" filter="all(only-blue,player_kills=${kills-needed}..)" region="red-scorebox"/>
 </score>
 <respawn delay="${respawn-delay}" auto="true"/>
 <unless variant="default">
